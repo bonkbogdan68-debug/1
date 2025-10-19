@@ -1,0 +1,92 @@
+#!/bin/bash
+# tasks.sh - скрипт для виконання завдань 1..7
+
+set -u
+
+# Шляхи
+HOME_DIR="$HOME"
+CUR_DIR="$PWD"
+CONTENTS="$HOME_DIR/contents.txt"
+CONTENTS_SORTED="$HOME_DIR/contents-sorted.txt"
+FIELD2="$HOME_DIR/field2.txt"
+DOCS_DIR="$HOME_DIR/Documents"
+ETC_PASSWD_LAST10="$DOCS_DIR/etc_passwd_last10.txt"
+
+# 0. Створимо Documents, якщо не існує (для безпечного збереження)
+if [ ! -d "$DOCS_DIR" ]; then
+  mkdir -p "$DOCS_DIR"
+fi
+
+echo "=== Початок виконання завдань ==="
+
+# 1) Вивести вміст поточного каталогу (з правами) і перенаправити в ~/contents.txt
+echo -e "\n[1] Лістинг поточного каталогу ($CUR_DIR) -> $CONTENTS"
+ls -la "$CUR_DIR" | tee "$CONTENTS"
+
+# 2) Відсортувати вміст файлу contents.txt та додати його в кінець contents-sorted.txt
+# (додаємо, якщо файл існує, то дописуємо; якщо ні — створюємо)
+echo -e "\n[2] Сортування $CONTENTS -> додати в кінець $CONTENTS_SORTED"
+if [ -f "$CONTENTS" ]; then
+  sort "$CONTENTS" >> "$CONTENTS_SORTED"
+  echo "Додавано відсортований вміст до $CONTENTS_SORTED"
+else
+  echo "Помилка: $CONTENTS не знайдено" >&2
+fi
+
+# 3) Відобразити останні 10 рядків /etc/passwd і перенаправити їх до нового файлу у ~/Documents
+echo -e "\n[3] Останні 10 рядків /etc/passwd -> $ETC_PASSWD_LAST10"
+if [ -r /etc/passwd ]; then
+  tail -n 10 /etc/passwd | tee "$ETC_PASSWD_LAST10"
+else
+  echo "Помилка: /etc/passwd недоступний для читання" >&2
+fi
+
+# 4) Підрахувати кількість слів у файлі contents.txt і додати результат в кінець ~/field2.txt
+echo -e "\n[4] Підрахунок слів у $CONTENTS -> додати результат до $FIELD2"
+if [ -f "$CONTENTS" ]; then
+  WORDS_COUNT=$(wc -w < "$CONTENTS" | tr -d ' ')
+  echo "$(date '+%Y-%m-%d %H:%M:%S') - words in contents.txt: $WORDS_COUNT" >> "$FIELD2"
+  echo "Додано: $WORDS_COUNT (слів) до $FIELD2"
+else
+  echo "Помилка: $CONTENTS не знайдено" >&2
+fi
+
+# 5) Відобразити перші 5 рядків файлу /etc/passwd і відсортувати вихідні дані у зворотному алфавітному порядку
+echo -e "\n[5] Перші 5 рядків /etc/passwd відсортувати у зворотному алфавітному порядку"
+if [ -r /etc/passwd ]; then
+  head -n 5 /etc/passwd | sort -r
+else
+  echo "Помилка: /etc/passwd недоступний для читання" >&2
+fi
+
+# 6) Використовуючи раніше створений файл contents.txt, підрахуйте кількість символів в останніх 9 рядках
+echo -e "\n[6] Підрахунок символів в останніх 9 рядках $CONTENTS"
+if [ -f "$CONTENTS" ]; then
+  LAST9="$(mktemp)"
+  tail -n 9 "$CONTENTS" > "$LAST9"
+  # wc -m рахує символи (включаючи нові рядки як 1 символ). Якщо потрібно байти — використовувати wc -c
+  CHARS_COUNT=$(wc -m < "$LAST9" | tr -d ' ')
+  echo "Кількість символів у останніх 9 рядках: $CHARS_COUNT"
+  rm -f "$LAST9"
+else
+  echo "Помилка: $CONTENTS не знайдено" >&2
+fi
+
+# 7) Підрахуйте кількість файлів під назвою "test" у каталозі /usr/share та його підкаталогах
+echo -e "\n[7] Пошук файлів з ім'ям 'test' у /usr/share і підрахунок"
+if [ -d /usr/share ]; then
+  # знайдемо файли типу regular file з ім'ям 'test'
+  FIND_RESULT=$(find /usr/share -type f -name 'test' 2>/dev/null)
+  if [ -z "$FIND_RESULT" ]; then
+    echo "Файлів з ім'ям 'test' у /usr/share не знайдено."
+  else
+    echo "Знайдені файли:"
+    echo "$FIND_RESULT"
+    COUNT_TEST=$(echo "$FIND_RESULT" | wc -l | tr -d ' ')
+    echo "Кількість файлів з ім'ям 'test': $COUNT_TEST"
+  fi
+else
+  echo "Каталог /usr/share не знайдено" >&2
+fi
+
+echo -e "\n=== Завершено ==="
