@@ -1,0 +1,93 @@
+#!/bin/bash
+# ===============================================
+# Лабораторна робота: процеси та робота з файлами
+# Автор: курсант Бонк Богдан Віталійович, гр. 112
+# ===============================================
+
+echo "==============================================="
+echo "    ВИКОНАННЯ ЗАВДАНЬ 1–2 (Процеси)"
+echo "==============================================="
+
+# 1. Вивести динамічний список процесів
+echo -e "\n[1] Динамічний список процесів (натисніть q для виходу):"
+top -b -n 1 | head -20    # автоматичний короткий варіант top (без очікування натискання клавіш)
+
+# 2. Завершити процес за PID (наприклад, 1234)
+# Для демонстрації: просто виведемо команду
+echo -e "\n[2] Приклад завершення процесу з PID=1234:"
+echo "Команда: kill 1234"
+
+# 3. Відобразити інформацію про фізичну та віртуальну пам’ять
+echo -e "\n[3] Інформація про фізичну і віртуальну пам’ять:"
+free -h
+
+# 4. Відсортувати процеси за використанням пам’яті
+echo -e "\n[4] Процеси, відсортовані за споживанням пам’яті:"
+ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%mem | head -10
+
+# 5. Зберегти конфігурацію htop (створює ~/.config/htop/htoprc)
+echo -e "\n[5] Збереження конфігурації htop:"
+mkdir -p ~/.config/htop
+echo "# Приклад конфігурації htop" > ~/.config/htop/htoprc
+echo "fields=0 48 17 18 38 39 40 2 46 47 49" >> ~/.config/htop/htoprc
+echo "sort_key=46" >> ~/.config/htop/htoprc
+echo "Збережено конфігурацію у ~/.config/htop/htoprc"
+
+# 6. Вивести вміст файлу конфігурації
+echo -e "\n[6] Вміст файлу конфігурації:"
+cat ~/.config/htop/htoprc
+
+# 7. Вивести статичний знімок N процесів
+echo -e "\n[7] Статичний знімок процесів:"
+ps -eo pid,ppid,cmd,state,etime --sort=etime | head -10
+
+
+echo "==============================================="
+echo "    ВИКОНАННЯ ЗАВДАНЬ 3–9 (Робота з файлами)"
+echo "==============================================="
+
+HOME_DIR="$HOME"
+CUR_DIR="$PWD"
+CONTENTS="$HOME_DIR/contents.txt"
+CONTENTS_SORTED="$HOME_DIR/contents-sorted.txt"
+FIELD2="$HOME_DIR/field2.txt"
+DOCS_DIR="$HOME_DIR/Documents"
+ETC_PASSWD_LAST10="$DOCS_DIR/etc_passwd_last10.txt"
+
+# Створення каталогу Documents
+mkdir -p "$DOCS_DIR"
+
+# 1. Вивести вміст поточного каталогу і записати у contents.txt
+echo -e "\n[1] Збереження вмісту каталогу у $CONTENTS"
+ls -la "$CUR_DIR" > "$CONTENTS"
+
+# 2. Відсортувати contents.txt та додати в кінець contents-sorted.txt
+echo -e "\n[2] Сортування і додавання до $CONTENTS_SORTED"
+sort "$CONTENTS" >> "$CONTENTS_SORTED"
+
+# 3. Останні 10 рядків /etc/passwd -> Documents
+echo -e "\n[3] Останні 10 рядків /etc/passwd -> $ETC_PASSWD_LAST10"
+tail -n 10 /etc/passwd > "$ETC_PASSWD_LAST10"
+
+# 4. Порахувати кількість слів у contents.txt і додати у field2.txt
+echo -e "\n[4] Підрахунок кількості слів у $CONTENTS"
+WORDS_COUNT=$(wc -w < "$CONTENTS")
+echo "Кількість слів у contents.txt: $WORDS_COUNT" | tee -a "$FIELD2"
+
+# 5. Перші 5 рядків /etc/passwd у зворотному порядку
+echo -e "\n[5] Перші 5 рядків /etc/passwd у зворотному алфавітному порядку:"
+head -n 5 /etc/passwd | sort -r
+
+# 6. Порахувати кількість символів у останніх 9 рядках contents.txt
+echo -e "\n[6] Кількість символів в останніх 9 рядках contents.txt:"
+tail -n 9 "$CONTENTS" | wc -m
+
+# 7. Пошук файлів з ім'ям 'test' у /usr/share
+echo -e "\n[7] Пошук файлів з ім'ям 'test' у /usr/share:"
+find /usr/share -type f -name 'test' 2>/dev/null | tee "$HOME_DIR/find_test_files.txt"
+echo "Загальна кількість знайдених файлів:"
+find /usr/share -type f -name 'test' 2>/dev/null | wc -l
+
+echo "==============================================="
+echo "         РОБОТУ ВИКОНАНО УСПІШНО ✅"
+echo "==============================================="
